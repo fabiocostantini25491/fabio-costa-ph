@@ -713,7 +713,8 @@ const Spots = (() => {
     full: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
     fullExit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
     pass: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11h15v9.5h-15zM3 7.5h18V11H3zM12 7.5v13M12 7.5C10.8 4 7 3.6 7.2 6c.1 1.2 2.4 1.5 4.8 1.5M12 7.5c1.2-3.5 5-3.9 4.8-1.5-.1 1.2-2.4 1.5-4.8 1.5"/></svg>',
-    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>'
+    lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>',
+    mine: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-5-6 5z"/></svg>'
   };
   const SX_GROUPS = [
     { id: "pass", title: "Pass it on", sub: "Sell or give away to travellers", cats: [], isNew: "2027-01-31" },
@@ -911,7 +912,9 @@ const Spots = (() => {
         <p class="sx-lead">${esc(DOOR_LEAD[doorNow()] || "You travel one way, the folk beside you another. Leave your piece and the place becomes whole for everyone.")}</p>
         <div class="sx-panel">
           ${guest && !session ? welcomeHtml() : ""}
-          ${SF_LOOK ? `<div class="sf-quick${!guest && (schemaV2 || admin) ? " two" : ""}"><button type="button" class="sf-near" id="sfNear">${SX_ICON.near}<span>Places near me</span></button>${!guest && (schemaV2 || admin) ? `<button type="button" class="sf-near sf-addplace" id="sfAddPlace">${ICON_PLUS}<span>Add a place</span></button>` : ""}</div>` : ""}
+          ${SF_LOOK ? `<div class="sf-quick three"><button type="button" class="sf-near" id="sfNear">${SX_ICON.near}<span>Places near me</span></button>${!guest && (schemaV2 || admin)
+            ? `<button type="button" class="sf-near sf-addplace" id="sfAddPlace">${ICON_PLUS}<span>Add a place</span></button>`
+            : `<button type="button" class="sf-near sf-addplace" id="sfMyAdd">${ICON_PLUS}<span>Add my place</span></button>`}<button type="button" class="sf-near sf-mine" id="sfMyPlaces">${SX_ICON.mine}<span>My places<em id="sfMyCount" hidden></em></span></button></div>` : ""}
           <a class="sf-hubdoor" href="#hub"><span aria-hidden="true">👥</span><span><b>The Folk Hub</b><small>what the folk are bringing to the map</small></span><em aria-hidden="true">→</em></a>
           ${admin && !guest ? `<button type="button" class="sf-hubdoor sf-daystory" id="sfDayStory"><span aria-hidden="true">📲</span><span><b>${IT_() ? "Storia: i nuovi posti delle ultime 24 ore" : "Story: new places of the last 24 hours"}</b><small>${IT_() ? "lo vedi solo tu" : "only you see this"}</small></span><em aria-hidden="true">→</em></button>` : ""}
           ${searchHtml}
@@ -1067,6 +1070,15 @@ const Spots = (() => {
     return globe;
   }
 
+  /* il numero dei punti personali, sul pulsante «My places» */
+  function myCount() {
+    const n = window.MyPlaces?.count() || 0, el = document.getElementById("sfMyCount");
+    if (!el) return;
+    el.textContent = n ? ` ${n}` : "";
+    el.hidden = !n;
+  }
+  window.MyPlaces?.onChange(myCount);
+
   /* Telefono: tenendo premuto il dito su un punto della mappa compare «Add a spot here», senza passare dal pulsante Add.
      Un tocco breve resta per i pin e per spostare la mappa; due dita = zoom (nessuna aggiunta). */
   function setupLongPressAdd(m) {
@@ -1086,16 +1098,17 @@ const Spots = (() => {
       pop?.remove();
       const box = document.createElement("div");
       box.className = "lp-add";
+      const mineBtn = `<button type="button" class="lp-add-btn lp-mine" data-lpmine>🔖 ${guest ? "Save this place for me" : "Save it just for me"}</button>`;
       box.innerHTML = guest
-        ? `<button type="button" class="lp-add-btn">Log in to add a spot here</button><small>${lat.toFixed(5)}, ${lon.toFixed(5)}</small>`
-        : `<button type="button" class="lp-add-btn">＋ Add a spot here</button>${passV && commV ? `<button type="button" class="lp-add-btn lp-pass" data-lppass>🎁 Pass it on here</button>` : ""}${commV ? `<button type="button" class="lp-add-btn lp-meet" data-lpmeet>👥 Meet up here</button>` : ""}<button type="button" class="lp-add-btn lp-dest" data-lpdest>🧭 My next destination</button><small>${lat.toFixed(5)}, ${lon.toFixed(5)}${m.getZoom() < 12 ? " · zoom in for a precise point" : ""}</small>`;
+        ? `${mineBtn}<small>${lat.toFixed(5)}, ${lon.toFixed(5)}${m.getZoom() < 12 ? " · zoom in for a precise point" : ""}</small>`
+        : `<button type="button" class="lp-add-btn" data-lpadd>＋ Add a spot here</button>${passV && commV ? `<button type="button" class="lp-add-btn lp-pass" data-lppass>🎁 Pass it on here</button>` : ""}${commV ? `<button type="button" class="lp-add-btn lp-meet" data-lpmeet>👥 Meet up here</button>` : ""}<button type="button" class="lp-add-btn lp-dest" data-lpdest>🧭 My next destination</button>${mineBtn}<small>${lat.toFixed(5)}, ${lon.toFixed(5)}${m.getZoom() < 12 ? " · zoom in for a precise point" : ""}</small>`;
       pop = L.popup({ closeButton: true, autoPan: true, closeOnClick: false, className: "lp-pop", offset: [0, -6] }).setLatLng([lat, lon]).setContent(box).openOn(m);
       box.querySelector("[data-lppass]")?.addEventListener("click", () => { m.closePopup(pop); withConduct(() => openPassOn({ lat, lon, exact: true })); });
       box.querySelector("[data-lpdest]")?.addEventListener("click", () => { m.closePopup(pop); openDestForm({ lat, lon }); });
       box.querySelector("[data-lpmeet]")?.addEventListener("click", () => { m.closePopup(pop); withConduct(() => openMeetup({ lat, lon })); window.fcTrack?.("Spots: meetup from the map"); });
-      box.querySelector("button").addEventListener("click", () => {
+      box.querySelector("[data-lpmine]")?.addEventListener("click", () => { m.closePopup(pop); window.MyPlaces?.add(lat, lon); });
+      box.querySelector("[data-lpadd]")?.addEventListener("click", () => {
         m.closePopup(pop);
-        if (guest) { wantLogin = true; wantJoin = false; render(); root()?.scrollIntoView({ behavior: "smooth" }); return; }
         withConduct(() => openAdd({ lat, lon }));
       });
     };
@@ -1254,6 +1267,9 @@ const Spots = (() => {
     document.querySelectorAll("[data-sxmode]").forEach(b => b.addEventListener("click", () => setViewMode(b.dataset.sxmode)));
     $("#sxNear")?.addEventListener("click", locateMe);
     $("#sfNear")?.addEventListener("click", locateMe);
+    $("#sfMyAdd")?.addEventListener("click", () => window.MyPlaces?.addHere());
+    $("#sfMyPlaces")?.addEventListener("click", () => window.MyPlaces?.panel());
+    myCount();
     $("#sfDayStory")?.addEventListener("click", ev => dayStory(ev.currentTarget));
     $("#sxIn")?.addEventListener("click", () => onGlobe ? globe.zoomIn() : map.zoomIn());
     $("#sxOut")?.addEventListener("click", () => onGlobe ? globe.zoomOut() : map.zoomOut());
@@ -2271,8 +2287,14 @@ const Spots = (() => {
     drawOsm();
     drawOrigin();
     map.on("moveend zoomend", drawClusters);
-    if (!guest && (admin || schemaV2)) map.on("contextmenu", e => { if (tripEd || Date.now() - (map._fcLong || 0) < 900) return; withConduct(() => openAdd({ lat: e.latlng.lat, lon: L.Util.wrapNum(e.latlng.lng, [-180, 180], true) })); });
+    map.on("contextmenu", e => {
+      if (tripEd || Date.now() - (map._fcLong || 0) < 900) return;
+      const lat = e.latlng.lat, lon = L.Util.wrapNum(e.latlng.lng, [-180, 180], true);
+      if (!guest && (admin || schemaV2)) withConduct(() => openAdd({ lat, lon }));
+      else window.MyPlaces?.add(lat, lon);        // chi non è iscritto appoggia un punto suo, sul suo dispositivo
+    });
     setupLongPressAdd(map);
+    window.MyPlaces?.mount(map);
     const pts = visibleSpots().map(s => [s.lat, s.lon]);
     if (keep) map.setView(keep.c, keep.z, { animate: false });
     else if (pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.1), { maxZoom: 12, animate: false });

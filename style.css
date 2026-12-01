@@ -4131,6 +4131,55 @@ body[data-page="hub"] .sf-nav a.sf-map{background:none;color:#e6ecf3}
 
 .lp-add-btn.lp-dest{background:rgba(127,200,255,.14);border-color:rgba(127,200,255,.55);color:#cfe7ff}
 
+.lp-add-btn.lp-mine{background:rgba(255,214,122,.14);border:1px solid rgba(255,214,122,.55);color:#ffe3a8}
+
+/* ---- My places: i punti di chi guarda la mappa, tenuti sul suo dispositivo ---- */
+.sf-quick.three{grid-template-columns:1fr 1fr}
+.sf-quick.three>:first-child{grid-column:1/-1}
+.sf-quick .sf-mine{background:rgba(255,214,122,.1);color:#ffdfa4;border:1.5px solid rgba(255,214,122,.32)}
+.sf-quick .sf-mine:hover{background:rgba(255,214,122,.18)}
+.sf-quick .sf-mine svg{fill:currentColor;stroke:none}
+.sf-quick .sf-mine em{font-style:normal;opacity:.75}
+
+.mp-pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1b2740;border:2px solid #ffd67a;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:pointer}
+.mp-pin svg{width:15px;height:15px;fill:#ffd67a;stroke:none}
+
+.mp-dialog .wz-body,.mp-add .wz-body{padding:14px 20px 20px}
+.mp-count{margin:0 0 14px;font-size:15px;color:#cfe0f5}
+.mp-count b{color:#ffd67a;font-size:19px}
+.mp-load{margin:0;color:#9fb3cd;font-size:14px}
+.mp-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mp-item{border:1px solid rgba(220,230,245,.13);border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.03)}
+.mp-top{display:flex;align-items:baseline;gap:10px}
+.mp-top h4{margin:0;font:500 18px/1.2 var(--display);color:#fff;flex:1;min-width:0}
+.mp-elev{font-size:12.5px;color:#9fb3cd;white-space:nowrap}
+.mp-sky{margin:4px 0 8px;font-size:13.5px}
+.mp-good{color:#9ae6a8;font-weight:600}
+.mp-bad{color:#9fb3cd}
+.mp-facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#cfe0f5}
+.mp-facts b{color:#9fb3cd;font-weight:500;margin-right:5px}
+.mp-facts .mp-core b{color:#c3b4ff}
+.mp-acts{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0}
+.mp-acts a.text-link{border:0;padding:0;background:none;border-radius:0}
+.mp-acts .mp-del{color:#ffb4a8}
+.mp-foot{margin:14px 0 0;font-size:12px;color:#8aa0bb}
+.mp-empty{text-align:center;padding:10px 4px 6px}
+.mp-empty-t{margin:0 0 8px;font:500 22px/1.15 var(--display);color:#fff}
+.mp-empty p{margin:0 auto 8px;max-width:38ch;font-size:14px;color:#cfe0f5}
+.mp-empty-s{color:#8aa0bb!important;font-size:12.5px!important}
+.mp-empty .outline-link{margin-top:10px}
+
+.mp-add{width:min(440px,94vw)}
+.mp-label{display:block;font-size:13px;color:#9fb3cd}
+.mp-label input{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:1px solid rgba(220,230,245,.22);background:rgba(3,9,20,.6);color:#fff;font:400 16px var(--sans)}
+.mp-label input:focus{outline:2px solid rgba(255,214,122,.6);outline-offset:1px}
+.mp-coord{margin:8px 0 0;font-size:12px;color:#8aa0bb;font-variant-numeric:tabular-nums}
+.mp-note{margin:10px 0 0;font-size:12.5px;color:#9fb3cd}
+
+.mp-pop .mp-pop-k{margin:0;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#ffd67a}
+.mp-pop h3{margin:2px 0 8px;font:500 19px/1.15 var(--display);color:#fff}
+@media (max-width:520px){.mp-facts{gap:3px 12px}}
+
 /* full-screen map: search as an icon on the right, the search box over the map */
 .sx-ctrl .sx-searchbtn{display:none}
 .sx-stage.map-full .sx-ctrl .sx-searchbtn{display:grid}
