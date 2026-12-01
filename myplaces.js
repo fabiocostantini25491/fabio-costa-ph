@@ -232,7 +232,7 @@ window.MyPlaces = (() => {
 
   /* ---------- aggiungere un punto: una sola domanda ---------- */
   let adlg = null;
-  function add(lat, lon) {
+  function add(lat, lon, suggested = "") {
     lat = num(lat); lon = num(lon);
     if (lat == null || lon == null) return;
     if (!adlg) {
@@ -245,7 +245,7 @@ window.MyPlaces = (() => {
         <button class="dialog-close" type="button" data-mpx aria-label="${T("Close")}">✕</button></header>
       <div class="wz-body">
         <label class="mp-label">${T("Name")}
-          <input type="text" id="mpName" maxlength="60" autocomplete="off" placeholder="${T("e.g. The bend above the village")}">
+          <input type="text" id="mpName" maxlength="60" autocomplete="off" value="${esc(suggested).slice(0, 60)}" placeholder="${T("e.g. The bend above the village")}">
         </label>
         <p class="mp-coord">${lat.toFixed(5)}, ${lon.toFixed(5)}</p>
         <p class="mp-note">${T("It stays on this device, and nobody else sees it.")}</p>
@@ -254,7 +254,7 @@ window.MyPlaces = (() => {
     </form>`;
     if (!adlg.open) adlg.showModal();
     const input = adlg.querySelector("#mpName");
-    setTimeout(() => input?.focus(), 60);
+    setTimeout(() => { input?.focus(); input?.select(); }, 60);
     adlg.querySelector("[data-mpx]").addEventListener("click", () => adlg.close());
 
     // un nome di cortesia, se il posto ne ha uno: resta modificabile, e se il campo è vuoto vale come nome

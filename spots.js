@@ -1858,9 +1858,19 @@ const Spots = (() => {
     if (origin.kind === "me" && origin.acc && origin.acc < 3000)
       L.circle([origin.lat, origin.lon], { radius: origin.acc, color: "#6fb4ff", weight: 1, opacity: .6, fillOpacity: .08, interactive: false }).addTo(originLayer);
     L.circle([origin.lat, origin.lon], { radius: nearKm * 1000, color: "#9cc8ff", weight: 1.2, dashArray: "6 6", fillOpacity: 0.03, interactive: false }).addTo(originLayer);
-    L.marker([origin.lat, origin.lon], { interactive: false, keyboard: false, zIndexOffset: 1000,
+    const dot = L.marker([origin.lat, origin.lon], { interactive: true, keyboard: false, zIndexOffset: 1000,
       icon: L.divIcon({ className: "", iconSize: [22, 22], iconAnchor: [11, 11],
         html: `<div class="origin-dot ${origin.kind}"></div>` }) }).addTo(originLayer);
+    // cercato un posto, un tocco sul punto basta per tenerselo: è il giro corto fra ricerca e «My places»
+    dot.bindPopup(() => `<div class="mp-pop">
+      <p class="mp-pop-k">${origin.kind === "me" ? "Where you are" : "Found on the map"}</p>
+      <h3>${esc(origin.label || "This point")}</h3>
+      <p class="mp-acts"><button type="button" class="text-link" data-origsave>🔖 Save this place for me</button></p>
+    </div>`, { className: "fab-pop", maxWidth: 250 });
+    dot.on("popupopen", e => e.popup.getElement()?.querySelector("[data-origsave]")?.addEventListener("click", () => {
+      map.closePopup();
+      window.MyPlaces?.add(origin.lat, origin.lon, origin.kind === "place" ? origin.label : "");
+    }));
   }
 
   const distKm = (a, b) => {
