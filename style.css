@@ -4159,6 +4159,12 @@ body[data-page="hub"] .sf-nav a.sf-map{background:none;color:#e6ecf3}
 .mp-facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#cfe0f5}
 .mp-facts b{color:#9fb3cd;font-weight:500;margin-right:5px}
 .mp-facts .mp-core b{color:#c3b4ff}
+.mp-fab{display:flex;gap:11px;align-items:flex-start;margin:11px 0 0;padding:10px 11px;border-radius:13px;background:rgba(156,200,255,.08);border:1px solid rgba(156,200,255,.22)}
+.mp-fab-th{width:52px;height:52px;flex:0 0 52px;border-radius:50%;object-fit:cover;border:2px solid #9cc8ff}
+.mp-fab-txt{min-width:0}
+.mp-fab-k{margin:0;font-size:12px;letter-spacing:.04em;color:#9cc8ff}
+.mp-fab-n{margin:1px 0 0;font:500 16px/1.2 var(--display);color:#fff}
+.mp-fab-a{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0}
 .mp-acts{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0}
 .mp-acts a.text-link{border:0;padding:0;background:none;border-radius:0}
 .mp-acts .mp-del{color:#ffb4a8}

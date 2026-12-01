@@ -134,6 +134,63 @@ window.MyPlaces = (() => {
     };
   }
 
+  /* ---------- i posti di Fabio intorno a questo punto ----------
+     Un punto che uno si appoggia da solo è una coordinata; se Fabio ha fotografato lì accanto,
+     diventa un posto con una storia. Qui si cerca il suo posto più vicino e si offre la sua foto,
+     la guida dove racconta come l'ha scattata, e il modo di chiederglielo. */
+  const FAB_HERE = 1.5, FAB_AREA = 25;      // km: «qui» e «in zona»
+  const fmtKm = d => d < 1 ? `${Math.round(d * 1000 / 50) * 50} m` : d < 10 ? `${d.toFixed(1)} km` : `${Math.round(d)} km`;
+
+  let fabList = null, fabAt = 0;            // l'elenco si ricostruisce da capo a ogni chiamata: una volta basta
+  function fabAll() {
+    if (fabList && Date.now() - fabAt < 30000) return fabList;
+    try { fabList = typeof fabPlaces === "function" ? fabPlaces() : []; } catch { fabList = []; }
+    fabAt = Date.now();
+    return fabList;
+  }
+
+  function fabNear(p) {
+    if (typeof distKm !== "function") return null;
+    let best = null;
+    try { fabAll().forEach(x => { const d = distKm(p, x); if (!best || d < best.d) best = { x, d }; }); }
+    catch { return null; }
+    return best && best.d <= FAB_AREA ? best : null;
+  }
+
+  function fabHtml(p) {
+    const n = fabNear(p);
+    if (!n) return "";
+    const { x, d } = n;
+    const ph = typeof fabPinPhoto === "function" ? fabPinPhoto(x) : null;
+    const name = typeof fabName === "function" ? fabName(x) : "";
+    const g = (x.guides || [])[0];
+    const shot = (x.items || [])[0];
+    return `<div class="mp-fab">
+      ${ph ? `<img class="mp-fab-th" src="${esc(ph.thumb)}" alt="" loading="lazy" data-full="${esc(ph.full)}">` : ""}
+      <div class="mp-fab-txt">
+        <p class="mp-fab-k">★ ${d <= FAB_HERE ? T("Fabio shot here") : `${T("Fabio shot")} ${fmtKm(d)} ${T("from here")}`}</p>
+        ${name ? `<p class="mp-fab-n">${esc(name)}</p>` : ""}
+        <p class="mp-fab-a">
+          ${shot ? `<button type="button" class="text-link" data-fabfor="${esc(p.id || "")}">${T("See the photo")}</button>` : ""}
+          ${g ? `<a class="text-link" href="#g-${esc(g.g.slug)}" data-mpnav>${T("How I shot it")}</a>` : ""}
+          <a class="text-link" href="#about" data-mpnav>${T("Ask Fabio")}</a>
+        </p>
+      </div>
+    </div>`;
+  }
+
+  /* i collegamenti dentro le finestre: chiudere prima di navigare, se no la pagina cambia sotto */
+  function wireFab(box, close) {
+    box.querySelectorAll("[data-mpnav]").forEach(a => a.addEventListener("click", () => close()));
+    box.querySelectorAll(".mp-fab-th").forEach(i => i.addEventListener("error", () => { if (i.dataset.full) { i.src = i.dataset.full; i.dataset.full = ""; } }));
+    box.querySelectorAll("[data-fabfor]").forEach(b => b.addEventListener("click", () => {
+      const p = all().find(x => x.id === b.dataset.fabfor), n = p && fabNear(p), first = n && (n.x.items || [])[0];
+      if (!first || typeof openPhoto !== "function") return;
+      close();
+      openPhoto(first.id, n.x.items);
+    }));
+  }
+
   /* ---------- come si scrive ---------- */
   const fmtT = ms => ms == null ? "—" : new Intl.DateTimeFormat(window.I18N?.locale || "en-GB",
     { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(ms));
@@ -160,6 +217,7 @@ window.MyPlaces = (() => {
         ${core ? `<li class="mp-core"><b>${T("Milky Way")}</b> ${fmtT(n.coreFrom)}–${fmtT(n.coreTo)}</li>`
                : n.darkFrom != null ? `<li><b>${T("Dark sky")}</b> ${fmtT(n.darkFrom)}–${fmtT(n.darkTo)}</li>` : ""}
       </ul>
+      ${fabHtml(p)}
       <p class="mp-acts">
         <button type="button" class="text-link" data-mpgo="${esc(p.id)}">${T("Show on the map")}</button>
         <a class="text-link" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">${T("Directions")}</a>
@@ -228,6 +286,7 @@ window.MyPlaces = (() => {
       dlg.close();
       if (p && api.map) { api.map.setView([p.lat, p.lon], Math.max(api.map.getZoom(), 13)); pins.get(p.id)?.openPopup(); }
     }));
+    wireFab(dlg, () => dlg.close());
   }
 
   /* ---------- aggiungere un punto: una sola domanda ---------- */
@@ -248,6 +307,7 @@ window.MyPlaces = (() => {
           <input type="text" id="mpName" maxlength="60" autocomplete="off" value="${esc(suggested).slice(0, 60)}" placeholder="${T("e.g. The bend above the village")}">
         </label>
         <p class="mp-coord">${lat.toFixed(5)}, ${lon.toFixed(5)}</p>
+        ${fabHtml({ id: "", lat, lon })}
         <p class="mp-note">${T("It stays on this device, and nobody else sees it.")}</p>
       </div>
       <footer class="wz-foot"><span></span><button type="button" class="outline-link" id="mpSave">${T("Save")}</button></footer>
@@ -276,6 +336,7 @@ window.MyPlaces = (() => {
       if (api.map) pins.get(p.id)?.openPopup();
     };
     adlg.querySelector("#mpSave").addEventListener("click", done);
+    wireFab(adlg, () => adlg.close());
     input?.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); done(); } });
   }
 
@@ -299,6 +360,7 @@ window.MyPlaces = (() => {
         <li><b>${T("Sunset")}</b> ${fmtT(s.set)}</li>
         ${core ? `<li class="mp-core"><b>${T("Milky Way")}</b> ${fmtT(n.coreFrom)}–${fmtT(n.coreTo)}</li>` : ""}
       </ul>
+      ${fabHtml(p)}
       <p class="mp-acts">
         <button type="button" class="text-link" data-mppanel>${T("My places")}</button>
         <button type="button" class="text-link mp-del" data-mpdelp="${esc(p.id)}">${T("Remove")}</button>
@@ -325,6 +387,7 @@ window.MyPlaces = (() => {
           if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = T("Confirm"); return; }
           api.map.closePopup(); remove(p.id); draw();
         });
+        if (el) wireFab(el, () => api.map.closePopup());
       });
       pins.set(p.id, m);
     });
