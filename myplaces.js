@@ -229,7 +229,7 @@ window.MyPlaces = (() => {
   const emptyHtml = () => `<div class="mp-empty">
       <p class="mp-empty-t">${T("Drop your first point")}</p>
       <p>${T("Search for a place, hold your finger on the map where you want to shoot, give it a name. That is all.")}</p>
-      <p class="mp-empty-s">${T("It stays on this device. No account needed.")}</p>
+      <p class="mp-empty-s">${T("It stays on this device, yours alone.")}</p>
       <button type="button" class="outline-link" id="mpAddHere">${T("Add a place")}</button>
     </div>`;
 
