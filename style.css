@@ -4182,8 +4182,17 @@ body[data-page="hub"] .sf-nav a.sf-map{background:none;color:#e6ecf3}
 .mp-coord{margin:8px 0 0;font-size:12px;color:#8aa0bb;font-variant-numeric:tabular-nums}
 .mp-note{margin:10px 0 0;font-size:12.5px;color:#9fb3cd}
 
+.mp-pop{min-width:200px}
 .mp-pop .mp-pop-k{margin:0;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#ffd67a}
-.mp-pop h3{margin:2px 0 8px;font:500 19px/1.15 var(--display);color:#fff}
+.mp-pop h3{margin:2px 0 8px;font:500 19px/1.15 var(--display);color:#fff;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* nel popup lo spazio è poco: la miniatura va sopra, a tutta larghezza, e il testo sotto respira */
+.mp-pop .mp-fab{display:block;padding:9px 10px}
+.mp-pop .mp-fab-th{width:100%;height:104px;border-radius:11px;border-width:1px;margin:0 0 8px;object-fit:cover}
+.mp-pop .mp-fab-n{font-size:15px;overflow-wrap:anywhere}
+.mp-pop .mp-fab-a{gap:4px 12px;margin-top:5px}
+.mp-pop .mp-facts{gap:2px 12px}
+.mp-pop .mp-acts{gap:6px 14px}
 @media (max-width:520px){.mp-facts{gap:3px 12px}}
 
 /* full-screen map: search as an icon on the right, the search box over the map */

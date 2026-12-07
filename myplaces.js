@@ -323,7 +323,9 @@ window.MyPlaces = (() => {
       .then(r => r.json())
       .then(j => {
         const f = j?.features?.[0]?.properties;
-        guess = [f?.name, f?.city || f?.town || f?.village || f?.county].filter(Boolean).join(" · ");
+        const nm = (f?.name || "").trim(), city = (f?.city || f?.town || f?.village || f?.county || "").trim();
+        // il comune si aggiunge solo se il nome è corto: «Istituto per la storia del Risorgimento Italiano · Roma» non sta da nessuna parte
+        guess = nm && city && nm.length + city.length <= 32 ? `${nm} · ${city}` : (nm || city);
         if (guess && input && !input.value) input.placeholder = guess;
       }).catch(() => {});
 
@@ -378,7 +380,10 @@ window.MyPlaces = (() => {
           html: `<div class="mp-pin" title="${esc(p.name)}">${ICON}</div>` }) })
         .addTo(layer)
         .bindTooltip(esc(p.name), { direction: "top" })
-        .bindPopup(() => popupHtml(p), { className: "fab-pop", maxWidth: 260 });
+        // su telefono 260 px non bastano al riquadro con la miniatura: il testo andava a capo a ogni parola
+        .bindPopup(() => popupHtml(p), { className: "fab-pop mp-pop-wrap", minWidth: 236,
+          maxWidth: Math.max(236, Math.min(320, (window.innerWidth || 360) - 72)),
+          maxHeight: Math.max(240, Math.round((window.innerHeight || 640) * 0.55)) });
       m.on("popupopen", e => {
         const el = e.popup.getElement();
         el?.querySelector("[data-mppanel]")?.addEventListener("click", () => { api.map.closePopup(); panel(); });
