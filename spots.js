@@ -2918,13 +2918,29 @@ const Spots = (() => {
 
   /* 📸 Photo pulse (photopulse.js, loaded the first time the section opens): where to stand, and when */
   let ppJs = null;
-  function loadPhotoPulse(popup, s) {
+  function loadPhotoPulse(popup, s, extra) {
     const box = popup.getElement()?.querySelector("[data-photopulse]"); if (!box || box.dataset.done) return;
     box.dataset.done = "1";
     if (!ppJs) ppJs = new Promise((res, rej) => { const v = (document.querySelector('script[src*="spots.js"]')?.getAttribute("src") || "").split("?v=")[1] || ""; const js = document.createElement("script"); js.src = `photopulse.js${v ? `?v=${v}` : ""}`; js.onload = res; js.onerror = rej; document.head.append(js); });
-    ppJs.then(() => { if (typeof Astro === "undefined") throw new Error("astro"); window.PhotoPulse.mount(box, { esc, track: ev => window.fcTrack?.(ev), update: () => popup.update(), mapPlan: plan => { map?.closePopup(); mapPlan(plan); }, ask: pre => openAskForm(pre, () => loadAsks(popup, s)), pickSubject: done => pickSubject(s, done) }, s); setTimeout(() => popup.update(), 50); })
+    ppJs.then(() => { if (typeof Astro === "undefined") throw new Error("astro"); window.PhotoPulse.mount(box, { esc, track: ev => window.fcTrack?.(ev), update: () => popup.update(), mapPlan: plan => { map?.closePopup(); mapPlan(plan); }, ask: pre => openAskForm(pre, () => loadAsks(popup, s)), pickSubject: done => pickSubject(s, done), ...(extra || {}) }, s); setTimeout(() => popup.update(), 50); })
       .catch(() => { ppJs = null; box.dataset.done = ""; box.innerHTML = `<p class="pc-empty">The Photo pulse could not load. Check your connection.</p>`; });
   }
+  /* I punti personali di myplaces.js riusano Place pulse e Photo pulse così come sono:
+     le funzioni chiedono solo un popup con getElement() e update(), e un posto con lat/lon.
+     Niente folk qui dentro: su un punto che esiste solo sul telefono di chi lo ha messo non c'è nessuno a cui chiedere. */
+  window.SpotsPulse = {
+    mount(el, p) {
+      if (!el || !p) return;
+      const s = { id: `mp${p.id}`, name: p.name, lat: +p.lat, lon: +p.lon, list: "", note: "",
+        category: "spot", subcategory: "viewpoint", info: {} };
+      const pop = { getElement: () => el, update: () => {} };
+      try { loadWeather(pop, s); } catch {}
+      try { loadSea(pop, s); } catch {}
+      try { loadCams(pop, s); } catch {}
+      try { loadPhotoPulse(pop, s, { ask: null, pickSubject: null }); } catch {}
+    }
+  };
+
   /* ❓ on the pins: the places where a folk has an open question (the place asked about, or the nearest place within 1.5 km). Folk only. */
   let askPinsAt = 0;
   async function loadAskPins(force = false) {

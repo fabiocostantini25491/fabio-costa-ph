@@ -4168,6 +4168,12 @@ body[data-page="hub"] .sf-nav a.sf-map{background:none;color:#e6ecf3}
 .mp-fab-k{margin:0;font-size:12px;letter-spacing:.04em;color:#9cc8ff}
 .mp-fab-n{margin:1px 0 0;font:500 16px/1.2 var(--display);color:#fff}
 .mp-fab-a{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0}
+.mp-pulse{margin:11px 0 0;border-top:1px solid rgba(220,230,245,.12);padding-top:9px}
+.mp-pulse>summary{cursor:pointer;list-style:none;font-size:13.5px;color:#9cc8ff;display:flex;align-items:center;gap:7px}
+.mp-pulse>summary::-webkit-details-marker{display:none}
+.mp-pulse>summary::before{content:"›";display:inline-block;transition:transform .18s;font-size:17px;line-height:1}
+.mp-pulse[open]>summary::before{transform:rotate(90deg)}
+.mp-pulse-in{margin-top:9px}
 .mp-acts{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 0}
 .mp-acts a.text-link{border:0;padding:0;background:none;border-radius:0}
 .mp-acts .mp-del{color:#ffb4a8}

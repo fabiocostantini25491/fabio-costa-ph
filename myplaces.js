@@ -218,6 +218,16 @@ window.MyPlaces = (() => {
                : n.darkFrom != null ? `<li><b>${T("Dark sky")}</b> ${fmtT(n.darkFrom)}–${fmtT(n.darkTo)}</li>` : ""}
       </ul>
       ${fabHtml(p)}
+      <details class="mp-pulse" data-mppulse="${esc(p.id)}">
+        <summary>${T("Conditions and light")}</summary>
+        <div class="mp-pulse-in">
+          <div class="pc-cond" data-cond></div>
+          <div class="pc-wx" data-wx hidden></div>
+          <div class="pc-wx pc-sea" data-sea hidden></div>
+          <div class="pc-cams" data-cams hidden></div>
+          <div data-photopulse><p class="pc-empty">${T("Loading…")}</p></div>
+        </div>
+      </details>
       <p class="mp-acts">
         <button type="button" class="text-link" data-mpgo="${esc(p.id)}">${T("Show on the map")}</button>
         <a class="text-link" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">${T("Directions")}</a>
@@ -287,6 +297,13 @@ window.MyPlaces = (() => {
       if (p && api.map) { api.map.setView([p.lat, p.lon], Math.max(api.map.getZoom(), 13)); pins.get(p.id)?.openPopup(); }
     }));
     wireFab(dlg, () => dlg.close());
+    // Place pulse e Photo pulse: si montano alla prima apertura, non prima (sono chiamate di rete)
+    dlg.querySelectorAll("[data-mppulse]").forEach(dt => dt.addEventListener("toggle", () => {
+      if (!dt.open || dt.dataset.on) return;
+      dt.dataset.on = "1";
+      const p = all().find(x => x.id === dt.dataset.mppulse);
+      if (p) window.SpotsPulse?.mount(dt, p);
+    }));
   }
 
   /* ---------- aggiungere un punto: una sola domanda ---------- */
