@@ -1459,7 +1459,10 @@ main > .page{scroll-margin-top:80px}
 /* community: preferiti, ritrovi, fotografi, moderazione */
 .spots-community{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
 .comm-btn small{margin-left:4px;color:var(--muted)}
-.fav-dot{position:absolute;bottom:-6px;right:-7px;width:15px;height:15px;border-radius:50%;background:#ff6b8a;color:#fff;font-size:9px;line-height:15px;text-align:center;box-shadow:0 0 0 2px #06101d}
+.fav-dot{position:absolute;bottom:-7px;right:-8px;width:18px;height:18px;border-radius:50%;background:#ff6b8a;color:#fff;font-size:11px;line-height:18px;text-align:center;box-shadow:0 0 0 2px #06101d,0 1px 5px rgba(0,0,0,.5)}
+/* un posto salvato deve leggersi dalla mappa, non solo aprendolo: l'anello del pin si tinge */
+.spot-pin:has(.fav-dot){border-color:#ff6b8a}
+.spot-pin:has(.fav-dot)::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid rgba(255,107,138,.45)}
 .fav-btn.on{border-color:#ff6b8a;color:#ffb3c3}
 .meet-pin{position:relative;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#1a1405;border:2px solid #ffd166;box-shadow:0 0 14px rgba(255,209,102,.6);animation:pinShine 2.4s ease-in-out infinite;--c:#ffd166}
 .meet-pin svg{width:18px;height:18px;fill:none;stroke:#ffd166;stroke-width:1.8;stroke-linecap:round}
