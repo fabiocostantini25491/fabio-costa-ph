@@ -2998,6 +2998,15 @@ body[data-page="explore"]::after{background:radial-gradient(90% 55% at 85% 0,rgb
 /* il grassetto di .rich è bianco per lo sfondo scuro del sito: sulla carta chiara del magazine serve l'inchiostro */
 .mag-body strong,.gd-rich strong{color:var(--ink);font-weight:700}
 .mag-body table,.gd-rich table{width:100%;border-collapse:collapse;margin:1.3em 0;font-size:15px;line-height:1.45}
+/* la fascia che scorre, per le tabelle troppo larghe per un telefono */
+.mag-body,.gd-rich{min-width:0}
+.mag-table,.gd-rich .mag-table{margin:1.3em 0;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;overscroll-behavior-x:contain}
+.mag-table table{margin:0;width:auto;min-width:100%;text-align:left}
+.mag-body .mag-table td,.mag-body .mag-table th{text-align:left;hyphens:none;padding-right:16px}
+.mag-body .mag-table td:last-child,.mag-body .mag-table th:last-child{padding-right:0}
+.mag-body table code,.gd-rich table code{white-space:nowrap}   /* una formula non si spezza mai a metà */
+@media (max-width:560px){.mag-table table{font-size:14px}.mag-body .mag-table td,.mag-body .mag-table th{padding-right:13px}}
 .mag-body th,.gd-rich th{text-align:left;font-weight:700;color:var(--ink);border-bottom:2px solid var(--rule);padding:9px 12px 9px 0}
 .mag-body td,.gd-rich td{vertical-align:top;border-bottom:1px solid rgba(17,17,17,.14);padding:9px 12px 9px 0}
 .mag-body tr:last-child td,.gd-rich tr:last-child td{border-bottom:0}

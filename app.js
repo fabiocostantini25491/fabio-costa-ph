@@ -2086,6 +2086,15 @@ function magBody(html) {
     if (imgs.length && p.textContent.trim() === "") p.replaceWith(...[...imgs].map(fig));
   });
   tpl.content.querySelectorAll("img:not(.mag-fig img)").forEach(img => { if (!img.closest(".mag-fig")) img.replaceWith(fig(img)); });
+  // una tabella larga sul telefono schiaccia le colonne e spezza le formule a metà:
+  // le si dà una fascia che scorre di suo, invece di far scorrere tutta la pagina
+  tpl.content.querySelectorAll("table").forEach(t => {
+    if (t.parentElement?.classList?.contains("mag-table")) return;
+    const box = document.createElement("div");
+    box.className = "mag-table";
+    t.replaceWith(box);
+    box.appendChild(t);
+  });
   [...tpl.content.children].forEach(el => {
     if (!el.classList.contains("mag-fig") || el.parentElement?.classList?.contains("mag-spread")) return;
     const run = [el];
