@@ -487,8 +487,8 @@
             {
               "nome": "Soft Light",
               "formula": "R = B - (1 - 2 × S) × B × (1 - B)",
-              "consiglio": "The same direction as Overlay at a little over half the push: 0.456 where Overlay gave 0.36.",
-              "nota": "`B × (1 - B)` peaks at the midtones and falls to zero at both ends, so it can never clip. The one you can leave at 100%."
+              "consiglio": "The same direction as Overlay at a little over half the push: 0.456 where Overlay gave 0.36. The only mode where the two layers split the job — `(1 - 2S)` says **which way**, `B × (1 - B)` says **how far**.",
+              "nota": "So your brush chooses up or down and the photograph chooses the amount: the correction peaks on the midtones and falls to zero towards black and white. It cannot clip. The one you can leave at 100%."
             },
             {
               "nome": "Vivid Light",
