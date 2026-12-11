@@ -2999,13 +2999,24 @@ body[data-page="explore"]::after{background:radial-gradient(90% 55% at 85% 0,rgb
 .mag-body strong,.gd-rich strong{color:var(--ink);font-weight:700}
 .mag-body table,.gd-rich table{width:100%;border-collapse:collapse;margin:1.3em 0;font-size:15px;line-height:1.45}
 /* la fascia che scorre, per le tabelle troppo larghe per un telefono */
-.mag-body,.gd-rich{min-width:0}
+/* la colonna dell'articolo è un elemento flex: senza questo si allarga fino
+   alla formula più lunga, e con lei tutta la pagina */
+.fn-main,.mag-article,.mag-body,.gd-rich{min-width:0;max-width:100%}
 .mag-table,.gd-rich .mag-table{margin:1.3em 0;width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;
   scrollbar-width:thin;overscroll-behavior-x:contain}
 .mag-table table{margin:0;width:auto;min-width:100%;text-align:left}
 .mag-body .mag-table td,.mag-body .mag-table th{text-align:left;hyphens:none;padding-right:16px}
 .mag-body .mag-table td:last-child,.mag-body .mag-table th:last-child{padding-right:0}
-.mag-body table code,.gd-rich table code{white-space:nowrap}   /* una formula non si spezza mai a metà */
+/* nelle celle e nei blocchi la formula resta intera; in mezzo a una frase può
+   andare a capo dopo uno spazio, se no il paragrafo non si stringe e allarga la pagina */
+.mag-body table code,.gd-rich table code{white-space:nowrap}
+.mag-body p:has(>code:only-child){min-width:0;max-width:100%}
+/* una formula da sola in un paragrafo diventa un blocco scuro, come sulla carta:
+   intera su una riga, e se è lunga scorre invece di spezzarsi */
+.mag-body p>code:only-child,.gd-rich p>code:only-child{display:block;max-width:100%;white-space:nowrap;overflow-x:auto;
+  background:#16201c;color:#fff;border-radius:10px;padding:13px 18px;margin:1.1em 0;font-size:16px;
+  text-align:center;letter-spacing:.01em;-webkit-overflow-scrolling:touch}
+@media (max-width:560px){.mag-body p>code:only-child{font-size:14.5px;padding:12px 14px;text-align:left}}
 @media (max-width:560px){.mag-table table{font-size:14px}.mag-body .mag-table td,.mag-body .mag-table th{padding-right:13px}}
 .mag-body th,.gd-rich th{text-align:left;font-weight:700;color:var(--ink);border-bottom:2px solid var(--rule);padding:9px 12px 9px 0}
 .mag-body td,.gd-rich td{vertical-align:top;border-bottom:1px solid rgba(17,17,17,.14);padding:9px 12px 9px 0}
