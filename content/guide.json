@@ -486,9 +486,9 @@
             },
             {
               "nome": "Soft Light",
-              "formula": "R = B - (1 - 2 × S) × B × (1 - B)",
-              "consiglio": "The same direction as Overlay at a little over half the push: 0.456 where Overlay gave 0.36. The only mode where the two layers split the job — `(1 - 2S)` says **which way**, `B × (1 - B)` says **how far**.",
-              "nota": "So your brush chooses up or down and the photograph chooses the amount: the correction peaks on the midtones and falls to zero towards black and white. It cannot clip. The one you can leave at 100%."
+              "formula": "if S ≤ 0.5 → B - (1 - 2S) × B × (1 - B)   ·   else → B + (2S - 1) × (√B - B)",
+              "consiglio": "Two branches, and they are not mirror images. The layer above picks the branch, so it sets the **direction**; the base sets **how far**. Going up it pulls the base towards its own square root.",
+              "nota": "Painting dark is even-handed and protects both ends. Painting light opens a shadow by +0.118 where it lifts a highlight by +0.029 — so it is a better dodge than a burn. Either way it cannot clip."
             },
             {
               "nome": "Vivid Light",
