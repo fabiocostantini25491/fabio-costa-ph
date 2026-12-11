@@ -398,6 +398,132 @@
         }
       ],
       "pratiche": "### The species worth chasing\n\nAltitude tells you *where* the colour is. The trees tell you *how long it stays*, and how forgiving the trip will be.\n\n| Tree | Usual band | Colour | The catch |\n| --- | --- | --- | --- |\n| **Larch** | 1,400–2,200 m | Gold, almost luminous | The shortest window of all: it drops within days of the first hard frost. The biggest reward and the biggest risk. |\n| **Beech** | 900–1,500 m | Copper, orange, red-brown | The forgiving one — it holds dead leaves for weeks. Start here if your date is uncertain. |\n| **Maple** | 400–1,200 m | The true reds | Scattered rather than in stands: a few trees inside another wood, so look for them rather than drive to them. |\n| **Chestnut** | 500–900 m | Deep gold | Late, and the forest floor matters as much as the canopy. |\n| **Poplar and aspen** | valley floors | Clean yellow, and it moves | First to be stripped by wind. |\n| **Oak** | below 800 m | Brown and leathery | Very late, often the last thing still holding in December. |\n| **Vineyards** | 200–600 m | Red or gold by variety | Not a wood, but the most photographed autumn colour in Italy. Usually early to mid November. |\n\n### When to go\n\nStart high and follow it down. As a rule of thumb for the whole country:\n\n- **Late September to mid October** — larch and the high Alps, above 1,500 m.\n- **Mid to late October** — the high Apennine beech woods, 1,300–1,800 m.\n- **First half of November** — beech lower down, 900–1,300 m, and the vineyards.\n- **Mid to late November** — chestnut, and the low beech woods that grow below their usual band.\n- **Late November into December** — oak, poplar, city parks. The last colour of all is usually in town.\n\n### Is this autumn early or late?\n\nThe calendar above is the average. Three free checks tell you where *this* year actually sits, and together they take ten minutes.\n\n1. **The first frost.** Pull the daily minimum temperatures for the area from any open weather archive and find the first night at or below zero. Larch above that point is on a countdown of days.\n2. **The snow line.** Snow that fell above your band is scenery. Snow that fell on it has closed it.\n3. **Wind and heavy rain in the last ten days.** This is what actually ends a display. A still, mild fortnight preserves a peak well past the date you would predict; two windy days remove it.\n\nThen look at a webcam the evening before. A single current frame beats any model — and read it with your own eyes, because fog, backlight and a dusting of snow on the lens fool software, not people.\n\n### Shooting it\n\nDo not wish for blue sky. An overcast day is the best light that exists inside a wood: no hotspots, no black shadows, and the yellows keep their saturation. Save the clear mornings for **backlight**, which is the one thing that makes a beech or a larch genuinely glow — shoot into the sun, low, with the leaves between you and it. Mist is a gift: it separates the trunks into planes and turns every gap in the canopy into a beam.\n\nA polariser will cut the sheen on wet leaves and deepen the colour, but take it off when you are shooting into the light. And keep one eye down: in a beech wood the floor is often better than the canopy.\n\n### Before you go\n\nWoods are not parks. Park without blocking the road or any forestry track, keep to the paths where the undergrowth is protected, and remember that a wood holds the damp long after the rain has stopped.\n\nSunrise and sunset for the day you are going, and what the light is doing right now, are in the Tools on this site. The longer version of the method behind this guide — including why the colour descends two hundred metres a week — is in the article *Do you know where and how to find Foliage?*"
+    },
+    {
+      "bozza": false,
+      "titolo": "Blend modes: which one, and when",
+      "sottotitolo": "Thirteen formulas, and what each one does to a photograph",
+      "slug": "blend-modes",
+      "aggiornata": "2026-12-11",
+      "copertina": "/img/foto/dsc02470-copy-2026-09-16t18-41-11-059.jpg",
+      "intro": "A reference card for the blend mode menu. For each mode: the formula, what it does to a photograph, and when to reach for it. Four lighten, four darken, five build contrast, and the last two are the only operations you need to combine masks.",
+      "zone": [
+        {
+          "nome": "The four that lighten",
+          "intro": "They can only raise a value, never lower it. Their neutral colour is black: where the layer above is black, nothing moves.",
+          "luoghi": [
+            {
+              "nome": "Lighten",
+              "formula": "R = max(B, S)",
+              "consiglio": "Compares the two values and keeps the higher one. It **selects** light, it never creates it, so the dark parts of the layer above vanish on their own.",
+              "nota": "For stars, the moon or lights dropped on a night sky: everything around them is darker, so it disappears without a mask."
+            },
+            {
+              "nome": "Screen",
+              "formula": "R = 1 - (1 - B) × (1 - S)",
+              "consiglio": "Inverts both, multiplies, inverts again. 0.5 over 0.5 gives **0.75** — it approaches white without ever arriving. The soft one.",
+              "nota": "The mode for opening shadows, for glows, and for **stacking frames**: `1 - (1 - v)^N` keeps climbing where a sum would have clipped."
+            },
+            {
+              "nome": "Color Dodge",
+              "formula": "R = B / (1 - S)",
+              "consiglio": "Divides the base by the inverse of what is above. 0.5 over 0.5 is already **pure white**. It lightens and saturates at once.",
+              "nota": "Seeks out what is already bright, so it lifts speculars and wet sheen and leaves the dark surround alone. A true black it cannot open at all."
+            },
+            {
+              "nome": "Linear Dodge (Add)",
+              "formula": "R = min(1, B + S)",
+              "consiglio": "Plain addition, clipped at 1. 0.5 and 0.5 go straight to white. It behaves like two real lights falling on the same spot.",
+              "nota": "One flash, one highlight, two frames summed on purpose. For a stack of many, use Screen."
+            }
+          ]
+        },
+        {
+          "nome": "The four that darken",
+          "intro": "The same four, mirrored: invert the inputs, invert the result. Their neutral colour is white.",
+          "luoghi": [
+            {
+              "nome": "Darken",
+              "formula": "R = min(B, S)",
+              "consiglio": "Keeps the lower value. The bright parts of the layer above disappear on their own.",
+              "nota": "Dark texture, branches or a signature onto a light background, with nothing to cut out."
+            },
+            {
+              "nome": "Multiply",
+              "formula": "R = B × S",
+              "consiglio": "Two values under 1 multiplied always give less, so it can only darken. 0.5 over 0.5 becomes **0.25** — a midtone turns into a deep shadow in one move.",
+              "nota": "Ink on ink: whatever each layer blocks, both block together. Painted shadows, vignettes, textures. The one that most easily turns a photograph muddy."
+            },
+            {
+              "nome": "Color Burn",
+              "formula": "R = 1 - (1 - B) / S",
+              "consiglio": "The mirror of Color Dodge. 0.5 over 0.5 is **pure black**. It deepens and saturates together.",
+              "nota": "It gives a storm sky its weight and a shadow its colour instead of grey mud. A white base it cannot darken."
+            },
+            {
+              "nome": "Linear Burn",
+              "formula": "R = max(0, B + S - 1)",
+              "consiglio": "Subtraction. 0.5 and 0.5 close to black immediately, with no curve on the way.",
+              "nota": "For a hard, decided darkening. Wrong anywhere the shadow has to keep breathing."
+            }
+          ]
+        },
+        {
+          "nome": "The five that build contrast",
+          "intro": "They darken the dark and lighten the light at the same time. Their neutral is mid grey — fill a layer with 50% grey, set the mode, and nothing happens until you paint. That is where dodging and burning on an empty layer comes from.",
+          "luoghi": [
+            {
+              "nome": "Overlay",
+              "formula": "if B ≤ 0.5 → 2 × B × S   ·   else → 1 - 2 × (1 - B) × (1 - S)",
+              "consiglio": "Multiply below the midpoint, Screen above it, and the **base** decides which. Base 0.2 with 0.6 above gives 0.24.",
+              "nota": "It respects the photograph that is already there, so it is the mode for a duplicate of the image itself. It saturates noticeably."
+            },
+            {
+              "nome": "Hard Light",
+              "formula": "if S ≤ 0.5 → 2 × B × S   ·   else → 1 - 2 × (1 - B) × (1 - S)",
+              "consiglio": "Overlay's formulas with the roles swapped: the **layer above** decides. Same numbers, 0.36 instead of 0.24.",
+              "nota": "It does what you paint rather than what the picture is. For a texture or a painted light, not for a duplicate."
+            },
+            {
+              "nome": "Soft Light",
+              "formula": "R = B - (1 - 2 × S) × B × (1 - B)",
+              "consiglio": "The same direction as Overlay at a little over half the push: 0.456 where Overlay gave 0.36.",
+              "nota": "`B × (1 - B)` peaks at the midtones and falls to zero at both ends, so it can never clip. The one you can leave at 100%."
+            },
+            {
+              "nome": "Vivid Light",
+              "formula": "if S ≤ 0.5 → 2 × B × S   ·   else → 1 - (1 - S) × (1 - B)",
+              "consiglio": "Hard Light without the ×2 above the midpoint. Base 0.2 with 0.7 above climbs to **0.76**: the area opens all at once.",
+              "nota": "The strongest dodge and burn you can do with a brush — Color Dodge above the midpoint, Color Burn below. Dark areas only, low opacity."
+            },
+            {
+              "nome": "Linear Light",
+              "formula": "R = B + 2 × S - 1",
+              "consiglio": "Shifts the base up or down in a straight line, clipped at both ends. Base 0.5 with 0.75 above is already white.",
+              "nota": "No curve, no mercy near black and white. Clean when you want a decided shift, flattening everywhere else."
+            }
+          ]
+        },
+        {
+          "nome": "Masks: the same arithmetic on greys",
+          "intro": "A mask is one number per pixel, 0 to 1. Black does not let the effect through, white lets it all through, a grey lets half through. Combining masks uses the formulas you already know.",
+          "luoghi": [
+            {
+              "nome": "Intersection — keep only where both say yes",
+              "formula": "C = A × B",
+              "consiglio": "It is Multiply, applied to greys. Half on half gives **0.25**, not a half: two half openings make a quarter. Anything times zero closes.",
+              "nota": "`Sky × Warm tones` leaves the correction only in the warm part of the sky. In Photoshop: Apply Image or Calculations with Multiply, or *Intersect with Selection*."
+            },
+            {
+              "nome": "Union — keep where at least one says yes",
+              "formula": "C = A + B - A × B",
+              "consiglio": "It is Screen, applied to greys. That `- A × B` stops you counting the overlap twice, and keeps the result from ever passing 1.",
+              "nota": "Warm tones are yellow **or** magenta, so you union the two masks. Intersecting them would throw away the pure yellows and the pure magentas."
+            }
+          ]
+        }
+      ],
+      "pratiche": "**Dodge and burn, on one layer.** New layer, fill with 50% grey, set it to Soft Light or Overlay. Nothing happens — the layer is invisible. Now paint: lighter than 0.5 dodges, darker burns. One layer, both jobs, nothing destroyed. Soft Light to model a face, Overlay for ordinary work, Vivid Light when a small area has to open decisively.\n\n**Making a wet surface read as wet.** A wet surface is not brighter, it carries small very bright speculars against a surround that stays dark. Color Dodge and Vivid Light are highlight-seeking by their arithmetic, so a soft white brush at very low flow along the sheen lifts it without touching what is around it. Then the half most people skip: burn around the reflection. The wet look is a contrast, not a brightness.\n\n**Contrast.** Duplicate in Overlay, drop the opacity — the midtone is a fixed point, so the mood stays where you left it while the two ends move apart. For contrast in one area, use the grey layer again with a large soft brush at a few percent: light on the lit side, dark on the shadow side.\n\n**Recovering colour.** The formulas run per channel, so one channel reaches 1 before the others — which is where both colour casts and saturation come from. A duplicate in Overlay or Soft Light, masked onto the area, gives back saturation and contrast together; Color Dodge at very low opacity saturates harder than anything else. Check the hue as well as the histogram.\n\n**Three habits.** Start at 10–20% opacity with Color Dodge, Linear Dodge and Vivid Light. A blend mode acts everywhere, a mask decides where. And burn before you dodge — darkening first shows how much light the picture already has.\n\n**Two things no mode can do for you.** A true black cannot be opened with Color Dodge, because zero divided by anything is zero. A true white cannot be darkened with Color Burn, for the mirror reason. For a closed shadow you need Screen or Linear Dodge, which add instead of dividing.\n\nThe full working — every formula, every example, the arithmetic step by step — is in the article *Blend Modes in Photoshop: how each one works, and when to use it*."
     }
   ],
   "pdf": [

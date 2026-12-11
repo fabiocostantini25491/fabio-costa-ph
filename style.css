@@ -2989,6 +2989,11 @@ body[data-page="explore"]::after{background:radial-gradient(90% 55% at 85% 0,rgb
 .gd-light{font:700 11px var(--mag-head) !important;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft) !important}
 .gd-light span{color:var(--zc,var(--rule));font-size:13px}
 .gd-note{font-style:italic !important;color:#5a2a1a !important;border-left:3px solid var(--zc,var(--rule));padding-left:10px}
+/* la formula di una voce, nelle guide di metodo */
+.gd-formula{margin:6px 0 9px}
+.gd-formula code{display:inline-block;max-width:100%;white-space:nowrap;overflow-x:auto;background:#16201c;color:#fff;
+  border-radius:8px;padding:8px 14px;font-size:15px;font-family:ui-monospace,"Liberation Mono",monospace}
+.gd-zlist-plain .gd-dot{opacity:.75}
 .gd-coord{font:400 12.5px var(--mag-head) !important;color:var(--ink-soft) !important}
 .gd-photo{margin:8px 0}
 .gd-photo img{width:100%;height:auto;display:block;cursor:zoom-in}

@@ -2621,6 +2621,9 @@ async function renderGuide(slugId) {
   const T = s => window.I18N ? I18N.t(s) : s;
   const zones = gnum(g), venice = /venice|venezia/i.test(g.slug + g.titolo);
   const all = zones.flatMap(z => z.luoghi.map(l => ({ ...l, color: z.color, label: l.nome })));
+  /* una guida di metodo non ha luoghi: senza una sola coordinata si spengono mappa,
+     conteggio dei posti e le etichette da itinerario, che altrimenti mentono */
+  const onMap = all.some(l => Number.isFinite(l.lat));
   const pdf = `guida.html?g=${encodeURIComponent(g.slug)}&amp;print=1`;
   layout.innerHTML = `<article class="gd">
     <a class="fn-back" href="#guides">← ${T("All guides")}</a>
@@ -2633,20 +2636,21 @@ async function renderGuide(slugId) {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>
       <span><b>${T("Download the PDF guide")}</b><small>${T("Prepared on request: choose “Save as PDF” in the print window")}</small></span></a></div>
     ${g.intro ? `<p class="gd-intro">${esc(g.intro)}</p>` : ""}
-    <section class="gd-glance"><h3>${T("The zones")}</h3>
-      <div class="gd-map" id="gdMap">${guideMapSvg(all, { w: 900, h: 560, canal: venice })}</div>
-      <p class="gd-maphint">${T("Tap a place on the map: you can open it in Google Maps or get directions.")}</p>
-      <ol class="gd-zlist">${zones.map((z, i) => `<li><a href="#" data-gz="${i}"><span class="gd-dot" style="background:${z.color}"></span><b>${esc(z.nome)}</b><small>${z.luoghi.length} ${T(z.luoghi.length === 1 ? "place" : "places")}</small></a></li>`).join("")}</ol>
+    <section class="gd-glance"><h3>${T(onMap ? "The zones" : "What is inside")}</h3>
+      ${onMap ? `<div class="gd-map" id="gdMap">${guideMapSvg(all, { w: 900, h: 560, canal: venice })}</div>
+      <p class="gd-maphint">${T("Tap a place on the map: you can open it in Google Maps or get directions.")}</p>` : ""}
+      <ol class="gd-zlist${onMap ? "" : " gd-zlist-plain"}">${zones.map((z, i) => `<li><a href="#" data-gz="${i}"><span class="gd-dot" style="background:${z.color}"></span><b>${esc(z.nome)}</b><small>${z.luoghi.length} ${T(onMap ? (z.luoghi.length === 1 ? "place" : "places") : (z.luoghi.length === 1 ? "entry" : "entries"))}</small></a></li>`).join("")}</ol>
     </section>
     ${zones.map((z, i) => `<section class="gd-zone" id="gz-${i}" style="--zc:${z.color}">
-      <p class="gd-zk">${T("Zone")} ${i + 1}</p><h3>${esc(z.nome)}</h3>
+      <p class="gd-zk">${T(onMap ? "Zone" : "Part")} ${i + 1}</p><h3>${esc(z.nome)}</h3>
       ${z.intro ? `<p class="gd-zintro">${esc(z.intro)}</p>` : ""}
       <ol class="gd-spots">${z.luoghi.map(l => `<li class="gd-spot">
         <span class="gd-n" style="background:${z.color}">${l.n}</span>
         <div><h4>${esc(l.nome)}</h4>
           ${l.luce ? `<p class="gd-light"><span aria-hidden="true">${LIGHT_ICON[l.luce] || "○"}</span> ${T("Best time")}: <b>${esc(T(l.luce))}</b></p>` : ""}
+          ${l.formula ? `<p class="gd-formula"><code>${esc(l.formula)}</code></p>` : ""}
           ${l.consiglio ? `<p>${mdInline(l.consiglio)}</p>` : ""}
-          ${l.nota ? `<p class="gd-note">${esc(l.nota)}</p>` : ""}
+          ${l.nota ? `<p class="gd-note">${mdInline(l.nota)}</p>` : ""}
           ${l.foto ? `<figure class="gd-photo"><img src="${esc(mediaUrl(l.foto))}" alt="${esc(l.nome)}" loading="lazy"></figure>` : ""}
           ${Number.isFinite(l.lat) ? `<p class="gd-coord">${fmtCoord(l.lat, l.lon)}</p>
           <p class="gd-go"><a href="${gmapsUrl(l.lat, l.lon)}" target="_blank" rel="noopener">${T("Open in Maps")}</a><a href="${gmapsDir(l.lat, l.lon)}" target="_blank" rel="noopener">${T("Directions")}</a><a href="#spotfolk" data-gdspot="${l.n}">${T("On SpotFolk")}</a></p>` : ""}
@@ -2655,7 +2659,7 @@ async function renderGuide(slugId) {
     ${(g.pause || []).length ? `<section class="gd-zone gd-pause"><p class="gd-zk">${T("Take a break")}</p><h3>${T("Where to stop")}</h3>
       <ul class="gd-spots">${g.pause.map(p => `<li class="gd-spot"><span class="gd-n gd-cup">☕</span><div><h4>${esc(p.nome)}</h4>${p.consiglio ? `<p>${esc(p.consiglio)}</p>` : ""}${p.nota ? `<p class="gd-note">${esc(p.nota)}</p>` : ""}
         ${Number.isFinite(parseFloat(p.lat)) ? `<p class="gd-coord"><a href="${gmapsUrl(parseFloat(p.lat), parseFloat(p.lon))}" target="_blank" rel="noopener">${T("Open in Maps")}</a></p>` : ""}</div></li>`).join("")}</ul></section>` : ""}
-    ${g.pratiche ? `<section class="gd-zone gd-prac"><p class="gd-zk">${T("Before you go")}</p><h3>${T("Practical information")}</h3><div class="rich gd-rich">${md(g.pratiche)}</div></section>` : ""}
+    ${g.pratiche ? `<section class="gd-zone gd-prac"><p class="gd-zk">${T(onMap ? "Before you go" : "At the desk")}</p><h3>${T(onMap ? "Practical information" : "How to use all this")}</h3><div class="rich gd-rich">${md(g.pratiche)}</div></section>` : ""}
     <div class="fn-sharebar">${fnShareBtn(`g-${g.slug}`, g.titolo, "guide")}</div>
     <p class="fn-foot">Field Notes · ${esc(g.titolo)}${g.aggiornata ? ` · ${T("updated")} ${esc(fmtDate(g.aggiornata))}` : ""}</p>
   </article>`;
