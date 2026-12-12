@@ -492,9 +492,9 @@
             },
             {
               "nome": "Vivid Light",
-              "formula": "if S ≤ 0.5 → 2 × B × S   ·   else → 1 - (1 - S) × (1 - B)",
-              "consiglio": "Hard Light without the ×2 above the midpoint. Base 0.2 with 0.7 above climbs to **0.76**: the area opens all at once.",
-              "nota": "The strongest dodge and burn you can do with a brush — Color Dodge above the midpoint, Color Burn below. Dark areas only, low opacity."
+              "formula": "if S ≤ 0.5 → 1 - (1 - B) / (2S)   ·   else → B / (2(1 - S))",
+              "consiglio": "Not Hard Light with a number removed — different arithmetic. Above the midpoint it runs **Color Dodge**, below it **Color Burn**, both with the brush doubled. Both branches **divide**, which is why it saturates so hard.",
+              "nota": "Being Color Dodge upward, it hunts highlights: a base at 0.8 is white at the first step, while a base at 0.2 barely moves. Not a tool for opening shadows — a tool that destroys highlights. Low opacity, brush near mid grey."
             },
             {
               "nome": "Linear Light",
