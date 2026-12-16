@@ -18,7 +18,7 @@ window.MyPlaces = (() => {
 
   /* ---------- quello che sta sul dispositivo ---------- */
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
-  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
   function all() {
     const l = read(KEY);
@@ -35,6 +35,24 @@ window.MyPlaces = (() => {
     return p;
   }
   function remove(id) { write(KEY, all().filter(p => p.id !== id)); emit(); }
+
+  /* Tanti punti in una volta: una scrittura sola, e si dice quanti ne sono entrati davvero,
+     perché lo spazio sul dispositivo è finito e un rifiuto va raccontato, non ingoiato. */
+  function putMany(list) {
+    if (!Array.isArray(list) || !list.length) return 0;
+    const l = all(), before = l.length;
+    const by = new Map(l.map((x, i) => [x.id, i]));
+    for (const p of list) {
+      if (!p || !Number.isFinite(+p.lat) || !Number.isFinite(+p.lon)) continue;
+      const i = by.get(p.id);
+      const row = { ...p, lat: +p.lat, lon: +p.lon };
+      if (i >= 0) l[i] = row; else { by.set(p.id, l.length); l.push(row); }
+    }
+    // se la scrittura non passa, in memoria resta intatto quello di prima: non si è rotto niente
+    if (!write(KEY, l)) return -1;
+    emit();
+    return l.length - before;
+  }
 
   /* ---------- il cielo, calcolato qui sul telefono ---------- */
   const noonOf = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0, 0).getTime();
@@ -74,17 +92,22 @@ window.MyPlaces = (() => {
   /* ---------- quota e cielo dei prossimi giorni (una sola chiamata per tutti i posti) ---------- */
   const key4 = p => `${p.lat.toFixed(3)},${p.lon.toFixed(3)}`;
 
+  /* open-meteo accetta un centinaio di coordinate per chiamata, non di più:
+     oltre quella soglia l'URL viene rifiutato e il bollettino tornava vuoto senza dirlo. */
+  const BATCH = 100;
+  const chunks = (l, n = BATCH) => { const o = []; for (let i = 0; i < l.length; i += n) o.push(l.slice(i, i + n)); return o; };
+
   async function elevations(list) {
     const cache = read(ELEV) || {};
     const need = list.filter(p => !(key4(p) in cache));
-    if (need.length) {
+    for (const part of chunks(need)) {
       try {
-        const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${need.map(p => p.lat.toFixed(4)).join(",")}&longitude=${need.map(p => p.lon.toFixed(4)).join(",")}`);
+        const r = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${part.map(p => p.lat.toFixed(4)).join(",")}&longitude=${part.map(p => p.lon.toFixed(4)).join(",")}`);
         const j = await r.json();
-        (j.elevation || []).forEach((e, i) => { if (Number.isFinite(+e)) cache[key4(need[i])] = Math.round(+e); });
-        write(ELEV, cache);
+        (j.elevation || []).forEach((e, i) => { if (Number.isFinite(+e) && part[i]) cache[key4(part[i])] = Math.round(+e); });
       } catch {}
     }
+    if (need.length) write(ELEV, cache);
     return cache;
   }
 
@@ -93,23 +116,25 @@ window.MyPlaces = (() => {
     const c = read(SKY);
     if (c && Date.now() - c.at < SKY_TTL && c.sig === sig) return c.by || {};
     const by = {};
-    try {
-      const lat = list.map(p => p.lat.toFixed(4)).join(","), lon = list.map(p => p.lon.toFixed(4)).join(",");
-      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
-        + `&daily=weather_code,cloud_cover_mean,precipitation_sum&forecast_days=5&timezone=auto`);
-      const j = await r.json();
-      const rows = Array.isArray(j) ? j : [j];
-      rows.forEach((row, i) => {
-        const d = row?.daily; if (!d || !list[i]) return;
-        by[list[i].id] = (d.time || []).map((day, k) => ({
-          day,
-          cloud: num(d.cloud_cover_mean?.[k]),
-          code: num(d.weather_code?.[k]),
-          rain: num(d.precipitation_sum?.[k])
-        }));
-      });
-      if (Object.keys(by).length) write(SKY, { at: Date.now(), sig, by });
-    } catch {}
+    for (const part of chunks(list)) {
+      try {
+        const lat = part.map(p => p.lat.toFixed(4)).join(","), lon = part.map(p => p.lon.toFixed(4)).join(",");
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
+          + `&daily=weather_code,cloud_cover_mean,precipitation_sum&forecast_days=5&timezone=auto`);
+        const j = await r.json();
+        const rows = Array.isArray(j) ? j : [j];
+        rows.forEach((row, i) => {
+          const d = row?.daily; if (!d || !part[i]) return;
+          by[part[i].id] = (d.time || []).map((day, k) => ({
+            day,
+            cloud: num(d.cloud_cover_mean?.[k]),
+            code: num(d.weather_code?.[k]),
+            rain: num(d.precipitation_sum?.[k])
+          }));
+        });
+      } catch {}
+    }
+    if (Object.keys(by).length) write(SKY, { at: Date.now(), sig, by });
     return by;
   }
 
@@ -241,13 +266,20 @@ window.MyPlaces = (() => {
       <p>${T("Search for a place, hold your finger on the map where you want to shoot, give it a name. That is all.")}</p>
       <p class="mp-empty-s">${T("It stays on this device, yours alone.")}</p>
       <button type="button" class="outline-link" id="mpAddHere">${T("Add a place")}</button>
+      <p class="mp-empty-i"><button type="button" class="text-link" data-mpimp>${T("Or bring in the places you saved on Google Maps")}</button></p>
     </div>`;
 
   /* ---------- il pannello ---------- */
   let dlg = null;
 
-  async function panel() {
-    const list = all();
+  /* Il pannello mostra una finestra di punti, non tutti: con qualche migliaio di posti importati
+     il bollettino di ognuno sarebbe migliaia di calcoli e una pila di richieste per niente. */
+  const PANEL_N = 100;
+
+  async function panel(limit = PANEL_N) {
+    const everything = all().slice().sort((a, b) => (b.at || 0) - (a.at || 0));
+    const list = everything.slice(0, limit);
+    const more = everything.length - list.length;
     if (!dlg) {
       dlg = document.createElement("dialog");
       dlg.id = "mpDialog"; dlg.className = "wz-dialog mp-dialog";
@@ -266,6 +298,7 @@ window.MyPlaces = (() => {
       dlg.innerHTML = head(`<div class="wz-body">${emptyHtml()}</div>`);
       dlg.querySelector("[data-mpclose]").addEventListener("click", () => dlg.close());
       dlg.querySelector("#mpAddHere")?.addEventListener("click", () => { dlg.close(); addHere(); });
+      dlg.querySelector("[data-mpimp]")?.addEventListener("click", () => { dlg.close(); window.MyImport?.open(); });
       return;
     }
 
@@ -284,17 +317,22 @@ window.MyPlaces = (() => {
     dlg.innerHTML = head(`<div class="wz-body">
       <p class="mp-count">${headline}</p>
       <ul class="mp-list">${briefs.map(cardHtml).join("")}</ul>
-      <p class="mp-foot">${T("These places are kept on this device only.")}</p>
+      ${more > 0 ? `<p class="mp-more"><button type="button" class="outline-link" data-mpmore>${T("Show more")}</button>
+        <span>${T("Showing")} ${list.length} ${T("of")} ${everything.length}</span></p>` : ""}
+      <p class="mp-foot">${T("These places are kept on this device only.")}
+        <button type="button" class="text-link" data-mpimp>${T("Import from Google Maps")}</button></p>
     </div>`);
     dlg.querySelector("[data-mpclose]").addEventListener("click", () => dlg.close());
+    dlg.querySelector("[data-mpmore]")?.addEventListener("click", () => panel(limit + PANEL_N));
+    dlg.querySelector("[data-mpimp]")?.addEventListener("click", () => { dlg.close(); window.MyImport?.open(); });
     dlg.querySelectorAll("[data-mpdel]").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = T("Confirm"); return; }
-      remove(b.dataset.mpdel); panel();
+      remove(b.dataset.mpdel); panel(limit);
     }));
     dlg.querySelectorAll("[data-mpgo]").forEach(b => b.addEventListener("click", () => {
       const p = all().find(x => x.id === b.dataset.mpgo);
       dlg.close();
-      if (p && api.map) { api.map.setView([p.lat, p.lon], Math.max(api.map.getZoom(), 13)); pins.get(p.id)?.openPopup(); }
+      if (p) focus(p);
     }));
     wireFab(dlg, () => dlg.close());
     // Place pulse e Photo pulse: si montano alla prima apertura, non prima (sono chiamate di rete)
@@ -387,11 +425,24 @@ window.MyPlaces = (() => {
     </div>`;
   }
 
+  /* Con molti punti non si disegna tutto: si disegna quello che si vede, e si ridisegna quando la mappa si sposta.
+     Mille segnaposti tutti insieme bloccano il telefono, e nove su dieci sarebbero comunque fuori schermo. */
+  const DRAW_CAP = 400;
+  function onScreen() {
+    const l = all();
+    if (l.length <= DRAW_CAP || !api.map) return l;
+    try {
+      const b = api.map.getBounds().pad(0.3);
+      const inside = l.filter(p => b.contains([p.lat, p.lon]));
+      return inside.length > DRAW_CAP ? inside.slice(0, DRAW_CAP) : inside;
+    } catch { return l.slice(0, DRAW_CAP); }
+  }
+
   function draw() {
     if (!api.map || typeof L === "undefined") return;
     if (!layer) layer = L.layerGroup().addTo(api.map);
     layer.clearLayers(); pins.clear();
-    all().forEach(p => {
+    onScreen().forEach(p => {
       const m = L.marker([p.lat, p.lon], { title: p.name, riseOnHover: true,
         icon: L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14],
           html: `<div class="mp-pin" title="${esc(p.name)}">${ICON}</div>` }) })
@@ -415,13 +466,26 @@ window.MyPlaces = (() => {
     });
   }
 
+  /* Andare su un punto: la mappa si sposta, si ridisegna (il segnaposto potrebbe non essere ancora
+     sullo schermo) e solo allora si apre il riquadro. */
+  function focus(p) {
+    if (!api.map || !p) return;
+    let done = false;
+    const go = () => { if (done) return; done = true; draw(); pins.get(p.id)?.openPopup(); };
+    api.map.once("moveend", go);
+    api.map.setView([p.lat, p.lon], Math.max(api.map.getZoom(), 13));
+    setTimeout(go, 500);
+  }
+
   function mount(map) {
     api.map = map;
     draw();
+    map.on("moveend", () => { if (all().length > DRAW_CAP) draw(); });
     map.on("unload", () => { layer = null; pins.clear(); });
   }
 
   listeners.add(() => draw());
 
-  return { all, add, addHere, remove, panel, mount, draw, count: () => all().length, onChange: f => listeners.add(f) };
+  return { all, add, addHere, remove, panel, mount, draw, putMany, focus,
+    count: () => all().length, onChange: f => listeners.add(f) };
 })();
