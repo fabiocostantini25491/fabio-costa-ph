@@ -421,6 +421,16 @@
       "immagini": [
         "/img/foto/fb-untitled-7-jpg-2-1.jpg"
       ]
+    },
+    {
+      "nome": "Tellaro",
+      "id": "Tellaro",
+      "lat": "44.05846028912456",
+      "lon": "9.93041521610347",
+      "categoria": "Urban",
+      "immagini": [
+        "/img/foto/fb-untitled-2.jpg"
+      ]
     }
   ]
 }
