@@ -36,24 +36,6 @@ window.MyPlaces = (() => {
   }
   function remove(id) { write(KEY, all().filter(p => p.id !== id)); emit(); }
 
-  /* Tanti punti in una volta: una scrittura sola, e si dice quanti ne sono entrati davvero,
-     perché lo spazio sul dispositivo è finito e un rifiuto va raccontato, non ingoiato. */
-  function putMany(list) {
-    if (!Array.isArray(list) || !list.length) return 0;
-    const l = all(), before = l.length;
-    const by = new Map(l.map((x, i) => [x.id, i]));
-    for (const p of list) {
-      if (!p || !Number.isFinite(+p.lat) || !Number.isFinite(+p.lon)) continue;
-      const i = by.get(p.id);
-      const row = { ...p, lat: +p.lat, lon: +p.lon };
-      if (i >= 0) l[i] = row; else { by.set(p.id, l.length); l.push(row); }
-    }
-    // se la scrittura non passa, in memoria resta intatto quello di prima: non si è rotto niente
-    if (!write(KEY, l)) return -1;
-    emit();
-    return l.length - before;
-  }
-
   /* ---------- il cielo, calcolato qui sul telefono ---------- */
   const noonOf = (d = new Date()) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0, 0).getTime();
 
@@ -266,7 +248,6 @@ window.MyPlaces = (() => {
       <p>${T("Search for a place, hold your finger on the map where you want to shoot, give it a name. That is all.")}</p>
       <p class="mp-empty-s">${T("It stays on this device, yours alone.")}</p>
       <button type="button" class="outline-link" id="mpAddHere">${T("Add a place")}</button>
-      <p class="mp-empty-i"><button type="button" class="text-link" data-mpimp>${T("Or bring in the places you saved on Google Maps")}</button></p>
     </div>`;
 
   /* ---------- il pannello ---------- */
@@ -298,7 +279,6 @@ window.MyPlaces = (() => {
       dlg.innerHTML = head(`<div class="wz-body">${emptyHtml()}</div>`);
       dlg.querySelector("[data-mpclose]").addEventListener("click", () => dlg.close());
       dlg.querySelector("#mpAddHere")?.addEventListener("click", () => { dlg.close(); addHere(); });
-      dlg.querySelector("[data-mpimp]")?.addEventListener("click", () => { dlg.close(); window.MyImport?.open(); });
       return;
     }
 
@@ -319,12 +299,10 @@ window.MyPlaces = (() => {
       <ul class="mp-list">${briefs.map(cardHtml).join("")}</ul>
       ${more > 0 ? `<p class="mp-more"><button type="button" class="outline-link" data-mpmore>${T("Show more")}</button>
         <span>${T("Showing")} ${list.length} ${T("of")} ${everything.length}</span></p>` : ""}
-      <p class="mp-foot">${T("These places are kept on this device only.")}
-        <button type="button" class="text-link" data-mpimp>${T("Import from Google Maps")}</button></p>
+      <p class="mp-foot">${T("These places are kept on this device only.")}</p>
     </div>`);
     dlg.querySelector("[data-mpclose]").addEventListener("click", () => dlg.close());
     dlg.querySelector("[data-mpmore]")?.addEventListener("click", () => panel(limit + PANEL_N));
-    dlg.querySelector("[data-mpimp]")?.addEventListener("click", () => { dlg.close(); window.MyImport?.open(); });
     dlg.querySelectorAll("[data-mpdel]").forEach(b => b.addEventListener("click", () => {
       if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = T("Confirm"); return; }
       remove(b.dataset.mpdel); panel(limit);
@@ -486,6 +464,6 @@ window.MyPlaces = (() => {
 
   listeners.add(() => draw());
 
-  return { all, add, addHere, remove, panel, mount, draw, putMany, focus,
+  return { all, add, addHere, remove, panel, mount, draw, focus,
     count: () => all().length, onChange: f => listeners.add(f) };
 })();
