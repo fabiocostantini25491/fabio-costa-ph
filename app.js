@@ -9,6 +9,7 @@ let HOME_BASE = { name: "Roma", lat: 41.9028, lon: 12.4964 }; // da qui partono 
 let trips = [];      // { id, name, country, lat, lon, start, end, description, article }
 let addedOn = { articoli: {}, foto: {} };   // content/novita.json: quando è comparso ogni articolo e ogni foto (lo scrive GitHub)
 let photos = [];     // { id, trip, title, src, date, category, lat, lon, description }
+let photoRatio = {}; // percorso → larghezza/altezza, per il mosaico della galleria
 let articles = [];   // { id, title, category, date, minutes, cover, trip, excerpt, text }
 let about = {};
 let contentFailed = false;
@@ -218,9 +219,13 @@ async function getJSON(path) {
 }
 
 async function loadContent() {
-  const [v, a, c, nv] = await Promise.allSettled([
-    getJSON("content/viaggi.json"), getJSON("content/articoli.json"), getJSON("content/chi-sono.json"), getJSON("content/novita.json")
+  const [v, a, c, nv, pr] = await Promise.allSettled([
+    getJSON("content/viaggi.json"), getJSON("content/articoli.json"), getJSON("content/chi-sono.json"), getJSON("content/novita.json"),
+    getJSON("content/foto-ratio.json")
   ]);
+  // le proporzioni misurate dai file (scripts/foto-ratio.py): servono al mosaico per
+  // comporre le righe prima che le immagini arrivino, altrimenti la pagina salta mentre carica
+  photoRatio = pr.status === "fulfilled" && pr.value && typeof pr.value === "object" ? pr.value : {};
   addedOn = nv.status === "fulfilled" && nv.value ? nv.value : { articoli: {}, foto: {} };
   [v, a, c].forEach(r => r.status === "rejected" && console.error("[contenuti]", r.reason));
   contentFailed = [v, a, c].every(r => r.status === "rejected");
@@ -1459,7 +1464,7 @@ const GL_ICON = {
   Altro: '<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>'
 };
 const glIcon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${GL_ICON[k] || GL_ICON.Altro}</svg>`;
-gallery.view = (() => { try { return localStorage.getItem("fcph-gallery-view") === "list" ? "list" : "grid"; } catch { return "grid"; } })();
+gallery.view = (() => { try { const v = localStorage.getItem("fcph-gallery-view"); return v === "list" || v === "mosaic" ? v : "grid"; } catch { return "grid"; } })();
 gallery.allJourneys = false;
 
 function renderGallery() {
@@ -1497,7 +1502,15 @@ function renderGallery() {
   $$(".gl-vbtn").forEach(b => { const on = b.dataset.view === gallery.view; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
   const grid = $("#photoGrid");
   grid.classList.toggle("is-list", gallery.view === "list");
-  grid.innerHTML = items.map(p => gallery.view === "list" ? `
+  grid.classList.toggle("is-mosaic", gallery.view === "mosaic");
+  grid.innerHTML = items.map(p => gallery.view === "mosaic" ? `
+    <div class="photo-cell" data-r="${ratioOf(p)}">
+      <button class="photo-card" type="button" data-id="${esc(p.id)}">
+        <img src="${esc(p.src)}" alt="${esc(p.title)}" data-cat="${esc(p.category)}" loading="lazy">
+        <span class="photo-info"><h3>${esc(p.title)}</h3><small>${esc(placeOf(p))} · ${esc(catLabel(p.category))}</small></span>
+      </button>
+      <button class="photo-pick" type="button" data-pick="${esc(p.id)}" aria-pressed="${picks.has(p.id)}" aria-label="${esc((window.I18N ? I18N.t("Add to your selection") : "Add to your selection") + ": " + p.title)}" title="Add to your selection">${ICON_PICK}</button>
+    </div>` : gallery.view === "list" ? `
     <div class="photo-cell gl-row">
       <button class="photo-card" type="button" data-id="${esc(p.id)}">
         <img src="${esc(p.src)}" alt="${esc(p.title)}" data-cat="${esc(p.category)}" loading="lazy">
@@ -1516,7 +1529,58 @@ function renderGallery() {
   $("#galleryEmpty").hidden = items.length > 0;
   $$("#photoGrid .photo-card").forEach(el => el.addEventListener("click", () => openPhoto(el.dataset.id, items)));
   $$("#photoGrid [data-pick]").forEach(el => el.addEventListener("click", () => togglePick(el.dataset.pick)));
+  if (gallery.view === "mosaic") layoutMosaic();
   renderPickBar();
+}
+
+/* ---------- il mosaico: righe giustificate, nessun taglio ----------
+   Ogni riga è alta quanto serve perché le foto che contiene, affiancate alle loro proporzioni vere,
+   riempiano esattamente la larghezza. Così nessuna foto viene ritagliata, le verticali restano
+   verticali e le orizzontali larghe, e fra una e l'altra non resta spazio vuoto.
+   L'ultima riga non si gonfia: con due foto rimaste diventerebbero enormi per nessun motivo. */
+const ratioOf = p => {
+  const r = +photoRatio[p.raw];
+  return r > 0.2 && r < 6 ? +r.toFixed(4) : 1.5;   // in mancanza: orizzontale, poi la misura il browser
+};
+
+function layoutMosaic() {
+  const grid = $("#photoGrid");
+  if (!grid || !grid.classList.contains("is-mosaic")) return;
+  const cells = $$(".photo-cell", grid);
+  if (!cells.length) return;
+  const W = grid.clientWidth;
+  if (!W) return;
+  /* L'altezza che si vorrebbe per ogni riga. Su schermo stretto è legata alla larghezza, non fissa:
+     con un'altezza bassa ci stanno due orizzontali per riga e diventano francobolli alti 130px.
+     A 0,76 della larghezza un'orizzontale si prende la riga tutta per sé, e due verticali stanno in coppia. */
+  const target = W < 700 ? Math.round(W * 0.76) : W < 1100 ? 300 : 400;
+
+  const rows = [];
+  let row = [], sum = 0;
+  cells.forEach(c => {
+    row.push(c); sum += +c.dataset.r || 1.5;
+    if (sum * target >= W) { rows.push({ row, sum, last: false }); row = []; sum = 0; }
+  });
+  if (row.length) rows.push({ row, sum, last: true });
+
+  const frag = document.createDocumentFragment();
+  rows.forEach(({ row, sum, last }) => {
+    const full = W / sum;
+    const stretch = !last || full <= target * 1.35;
+    const h = stretch ? full : target;
+    const el = document.createElement("div");
+    el.className = "gl-mrow";
+    el.style.height = `${h}px`;
+    row.forEach(c => {
+      const r = +c.dataset.r || 1.5;
+      // riga piena: i flex si spartiscono la larghezza al pixel, senza i buchi dell'arrotondamento.
+      // ultima riga spaiata: larghezza naturale e basta, allineate a sinistra.
+      c.style.flex = stretch ? `${r} 1 0` : `0 0 ${h * r}px`;
+      el.appendChild(c);
+    });
+    frag.appendChild(el);
+  });
+  grid.replaceChildren(frag);
 }
 
 /* Riga dei viaggi: copertina, nome e numero di foto; un clic filtra la galleria */
@@ -3142,6 +3206,23 @@ function bindEvents() {
     gallery.view = b.dataset.view; try { localStorage.setItem("fcph-gallery-view", gallery.view); } catch {}
     renderGallery();
   }));
+
+  // il mosaico si ricompone quando cambia la larghezza
+  let mosaicTimer = null;
+  const relayoutMosaic = () => { clearTimeout(mosaicTimer); mosaicTimer = setTimeout(layoutMosaic, 120); };
+  addEventListener("resize", relayoutMosaic, { passive: true });
+  // e quando finisce di caricare una foto di cui non conoscevamo le proporzioni: succede a quelle
+  // aggiunte dopo l'ultima misura di scripts/foto-ratio.py. «load» non risale, quindi si ascolta in cattura
+  $("#photoGrid")?.addEventListener("load", e => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || !img.naturalWidth || !img.naturalHeight) return;
+    const cell = img.closest(".photo-cell");
+    if (!cell) return;
+    const real = +(img.naturalWidth / img.naturalHeight).toFixed(4);
+    if (Math.abs(real - (+cell.dataset.r || 0)) < 0.01) return;
+    cell.dataset.r = real;
+    relayoutMosaic();
+  }, true);
   $("#menuToggle").addEventListener("click", () => {
     const open = $("#mainNav").classList.toggle("open");
     $("#menuToggle").setAttribute("aria-expanded", String(open));

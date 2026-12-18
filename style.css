@@ -2450,6 +2450,32 @@ body[data-page="home"] .crew-band{margin-top:30px}
 .gl-rowtext .gl-rowcat{color:var(--gold);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
 .gl-row .photo-pick{top:50%;transform:translateY(-50%)}
 .gl-row .photo-pick:hover{transform:translateY(-50%) scale(1.08)}
+
+/* mosaico: righe giustificate, da un bordo all'altro, senza spazi fra le foto.
+   L'altezza di ogni riga la calcola app.js (layoutMosaic) dalle proporzioni vere di ogni scatto:
+   qui si tolgono solo cornici, angoli e distanze, perché fra una foto e l'altra non resti niente. */
+#gallery .photo-grid.is-mosaic{display:block;gap:0;grid-template-columns:none;grid-auto-rows:auto;
+  margin-left:calc(var(--gutter-l) * -1);margin-right:calc(var(--gutter-r) * -1)}
+#gallery .photo-grid.is-mosaic .gl-mrow{display:flex;gap:0;width:100%}
+#gallery .photo-grid.is-mosaic .photo-cell{position:relative;min-width:0}
+#gallery .photo-grid.is-mosaic .photo-card{display:block;width:100%;height:100%;border:0;border-radius:0;background:#05080f}
+#gallery .photo-grid.is-mosaic .photo-card:hover,
+#gallery .photo-grid.is-mosaic .photo-card:focus-visible{border:0;box-shadow:none}
+#gallery .photo-grid.is-mosaic .photo-card img{display:block}
+/* niente ingrandimento al passaggio: la foto riempie la cella alle sue proporzioni, e scalarla la taglierebbe */
+#gallery .photo-grid.is-mosaic .photo-card:hover img,
+#gallery .photo-grid.is-mosaic .photo-card:focus-visible img{transform:none}
+#gallery .photo-grid.is-mosaic .photo-card::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(transparent 45%,rgba(3,8,16,.55));opacity:0;transition:opacity .3s}
+#gallery .photo-grid.is-mosaic .photo-card:hover::after,
+#gallery .photo-grid.is-mosaic .photo-card:focus-visible::after{opacity:1}
+#gallery .photo-grid.is-mosaic .photo-info{padding:52px 20px 18px;background:none}
+#gallery .photo-grid.is-mosaic .photo-pick{opacity:0}
+#gallery .photo-grid.is-mosaic .photo-cell:hover .photo-pick,
+#gallery .photo-grid.is-mosaic .photo-pick:focus-visible,
+#gallery .photo-grid.is-mosaic .photo-pick[aria-pressed="true"]{opacity:.9}
+@media (hover:none){ #gallery .photo-grid.is-mosaic .photo-pick{opacity:.8} }
+
 /* licenze: in fondo, chiudibile */
 .gl-license{margin:34px 0 0;align-items:center;flex-wrap:wrap;border-color:var(--gold-soft)}
 .gl-lic-ic{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:50%;border:1px solid var(--gold-line)}
