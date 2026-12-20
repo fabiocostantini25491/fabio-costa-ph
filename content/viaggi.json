@@ -311,15 +311,10 @@
       "paese": "Italia",
       "lat": "45.439158030148604",
       "lon": "12.325738842534337",
-      "categoria": "Paesaggi",
-      "foto": [
-        {
-          "titolo": "Ponte delle Piscine",
-          "immagine": "/img/foto/fb-dsc09478-2025-03-22t22-04-21-019-copy.jpg",
-          "categoria": "Urban",
-          "lat": "45.4335121839849",
-          "lon": "12.33508671333569"
-        }
+      "categoria": "Urban",
+      "immagini": [
+        "/img/foto/fb-dsc09478-2025-03-22t22-04-21-019-copy.jpg",
+        "/img/foto/fb-untitled-2-2026-12-17t22-05-07-864.jpg"
       ]
     },
     {
@@ -430,6 +425,16 @@
       "categoria": "Urban",
       "immagini": [
         "/img/foto/fb-untitled-2.jpg"
+      ]
+    },
+    {
+      "nome": "Riserva naturale dello Zompo lo Schioppo",
+      "id": "Abruzzo",
+      "lat": "41.84027793372004",
+      "lon": "13.385124978914119",
+      "categoria": "Paesaggi",
+      "immagini": [
+        "/img/foto/fb-untitled-3-jpg-3-2025-11-30t18-03-26-578-2026-12-19t17-54-56-299.jpg"
       ]
     }
   ]
